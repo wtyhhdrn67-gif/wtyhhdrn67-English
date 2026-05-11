@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词背诵软件</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 单词背诵</h1>
+            <div class="user-info" id="user-info" style="display: none;">
+                <div class="user-left">
+                    <span class="user-label">用户：</span>
+                    <span id="current-user">用户</span>
+                </div>
+                <button class="logout-btn" id="logout-btn">退出</button>
+            </div>
+        </header>
+
+        <div class="auth-section" id="auth-section">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="login-tab">登录</button>
+                <button class="auth-tab" id="register-tab">注册</button>
+            </div>
+            
+            <div class="auth-form" id="login-form">
+                <div class="select-wrapper">
+                    <select id="login-username-select" class="auth-input">
+                        <option value="">选择用户名</option>
+                    </select>
+                </div>
+                <input type="text" id="login-username" class="auth-input" placeholder="用户名（中文）" autocomplete="off">
+                <input type="password" id="login-password" class="auth-input" placeholder="密码（4位数字）" maxlength="4" autocomplete="off">
+                <button class="auth-btn" id="login-btn">登录</button>
+                <p class="auth-error" id="login-error"></p>
+            </div>
+            
+            <div class="auth-form" id="register-form" style="display: none;">
+                <input type="text" id="reg-username" class="auth-input" placeholder="用户名（中文）" autocomplete="off">
+                <input type="password" id="reg-password" class="auth-input" placeholder="密码（4位数字）" maxlength="4" autocomplete="off">
+                <input type="password" id="reg-password2" class="auth-input" placeholder="确认密码" maxlength="4" autocomplete="off">
+                <button class="auth-btn" id="register-btn">注册</button>
+                <p class="auth-error" id="register-error"></p>
+            </div>
+        </div>
+
+        <div class="main-menu" id="main-menu" style="display: none;">
+            <button class="main-btn" id="learn-btn">📖 背诵单词</button>
+            <button class="main-btn" id="review-btn">🔄 复习单词</button>
+            <button class="main-btn" id="word-library-btn">📚 单词库管理</button>
+        </div>
+
+        <div class="mode-select" id="mode-select" style="display: none;">
+            <button class="mode-btn" id="module-mode">📚 按单元背诵</button>
+            <button class="mode-btn" id="random-mode">🎲 随机背诵</button>
+            <button class="back-btn" id="back-to-main">← 返回</button>
+        </div>
+
+        <div class="review-mode-select" id="review-mode-select" style="display: none;">
+            <button class="mode-btn" id="ebbinghaus-review">📅 艾宾浩斯复习</button>
+            <button class="mode-btn" id="random-review">🎲 随机复习</button>
+            <button class="back-btn" id="back-to-main2">← 返回</button>
+        </div>
+
+        <div class="module-select" id="module-select" style="display: none;">
+            <p class="select-title">选择单元</p>
+            <div class="module-grid">
+                <button class="module-btn" data-module="1">Module 1</button>
+                <button class="module-btn" data-module="2">Module 2</button>
+                <button class="module-btn" data-module="3">Module 3</button>
+                <button class="module-btn" data-module="4">Module 4</button>
+                <button class="module-btn" data-module="5">Module 5</button>
+                <button class="module-btn" data-module="6">Module 6</button>
+                <button class="module-btn" data-module="7">Module 7</button>
+                <button class="module-btn" data-module="8">Module 8</button>
+                <button class="module-btn" data-module="9">Module 9</button>
+                <button class="module-btn" data-module="10">Module 10</button>
+            </div>
+            <button class="back-btn" id="back-to-mode">← 返回</button>
+        </div>
+
+        <div class="count-select" id="count-select" style="display: none;">
+            <p class="select-title">选择背诵数量</p>
+            <div class="count-grid">
+                <button class="count-btn" data-count="5">5个</button>
+                <button class="count-btn" data-count="10">10个</button>
+                <button class="count-btn" data-count="15">15个</button>
+                <button class="count-btn" data-count="20">20个</button>
+                <button class="count-btn" data-count="30">30个</button>
+                <button class="count-btn" data-count="all">全部</button>
+            </div>
+            <button class="back-btn" id="back-to-module">← 返回</button>
+        </div>
+
+        <div class="study-area" id="study-area" style="display: none;">
+            <div class="study-header">
+                <span class="progress-text">进度: <span id="current-index">1</span>/<span id="total-count">10</span></span>
+                <button class="back-btn small" id="back-to-select">← 退出</button>
+            </div>
+
+            <div class="word-card">
+                <button class="audio-btn" id="play-audio" onclick="WordApp.playWordAudio()">🔊 播放读音</button>
+                <div class="word-display" id="word-display">?</div>
+                <div class="phonetic-display" id="phonetic-display"></div>
+                <div class="chinese-display" id="chinese-display"></div>
+                <div class="examples-area" id="examples-area">
+                    <div class="example-row">
+                        <span class="example" id="example1"></span>
+                        <button class="example-audio-btn" onclick="WordApp.playExampleAudio(document.getElementById('example1').textContent)">🔊</button>
+                    </div>
+                    <div class="example-cn" id="example1-cn"></div>
+                    <div class="example-row">
+                        <span class="example" id="example2"></span>
+                        <button class="example-audio-btn" onclick="WordApp.playExampleAudio(document.getElementById('example2').textContent)">🔊</button>
+                    </div>
+                    <div class="example-cn" id="example2-cn"></div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <input type="text" id="spell-input" class="spell-input" placeholder="输入单词拼写..." autocomplete="off" autocapitalize="off">
+                <button class="submit-btn" id="submit-answer">确认</button>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="action-buttons">
+                <button class="action-btn" id="show-answer">显示答案</button>
+                <button class="action-btn" id="next-word">下一个 →</button>
+            </div>
+        </div>
+
+        <div class="result-modal" id="result-modal" style="display: none;">
+            <div class="modal-content">
+                <h2>🎉 学习完成！</h2>
+                <div class="result-stats">
+                    <div class="stat">正确: <span class="correct-count">0</span></div>
+                    <div class="stat">错误: <span class="wrong-count">0</span></div>
+                    <div class="stat">正确率: <span class="accuracy">0%</span></div>
+                </div>
+                <button class="modal-btn" id="restart-btn">再来一轮</button>
+                <button class="modal-btn secondary" id="back-home-btn">返回首页</button>
+            </div>
+        </div>
+
+        <div class="word-library" id="word-library" style="display: none;">
+            <div class="library-header">
+                <div class="library-name-section">
+                    <input type="text" id="library-name" class="library-name-input" value="我的单词库" placeholder="单词库名称">
+                    <button class="save-name-btn" id="save-library-name">✓</button>
+                </div>
+            </div>
+            
+            <h2 class="library-title">📚 <span id="display-library-name">我的单词库</span></h2>
+            
+            <div class="library-stats">
+                <div class="stat-item">
+                    <span class="stat-label">总单词数</span>
+                    <span class="stat-value" id="total-words">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">单元数</span>
+                    <span class="stat-value" id="total-modules">0</span>
+                </div>
+            </div>
+
+            <div class="import-section">
+                <h3>📷 从照片导入单词</h3>
+                <div class="import-area" id="import-area">
+                    <input type="file" id="image-upload" accept="image/*" capture="environment" style="display: none;">
+                    <button class="upload-btn" id="upload-btn">点击上传单词表照片</button>
+                    <p class="import-hint">支持JPG、PNG格式的图片</p>
+                    <div class="import-preview" id="import-preview" style="display: none;">
+                        <img id="preview-image" src="" alt="预览">
+                        <button class="remove-preview-btn" id="remove-preview-btn">✕ 移除</button>
+                    </div>
+                    <div class="import-progress" id="import-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <p id="progress-text">正在识别中...</p>
+                    </div>
+                    <button class="import-btn" id="import-btn" style="display: none;">开始识别导入</button>
+                    <div class="import-result" id="import-result" style="display: none;">
+                        <p id="result-message"></p>
+                        <div class="imported-words" id="imported-words"></div>
+                        <button class="confirm-import-btn" id="confirm-import-btn">确认导入</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="add-word-section">
+                <h3>添加单词</h3>
+                <div class="word-form">
+                    <input type="text" id="add-english" class="word-input" placeholder="英文单词">
+                    <input type="text" id="add-phonetic" class="word-input" placeholder="音标（可选）">
+                    <input type="text" id="add-chinese" class="word-input" placeholder="中文意思">
+                    <input type="text" id="add-example1" class="word-input" placeholder="例句1（英文）">
+                    <input type="text" id="add-example1-cn" class="word-input" placeholder="例句1（中文）">
+                    <input type="text" id="add-example2" class="word-input" placeholder="例句2（英文）">
+                    <input type="text" id="add-example2-cn" class="word-input" placeholder="例句2（中文）">
+                    <select id="add-module" class="word-input">
+                        <option value="1">Module 1</option>
+                        <option value="2">Module 2</option>
+                        <option value="3">Module 3</option>
+                        <option value="4">Module 4</option>
+                        <option value="5">Module 5</option>
+                        <option value="6">Module 6</option>
+                        <option value="7">Module 7</option>
+                        <option value="8">Module 8</option>
+                        <option value="9">Module 9</option>
+                        <option value="10">Module 10</option>
+                    </select>
+                    <button class="add-word-btn" id="add-word-btn">添加单词</button>
+                    <p class="form-error" id="add-word-error"></p>
+                </div>
+            </div>
+
+            <div class="module-list">
+                <h3>单词列表（按单元）</h3>
+                <div class="module-tabs" id="module-tabs">
+                    <button class="module-tab" data-module="all">全部</button>
+                    <button class="module-tab" data-module="1">Module 1</button>
+                    <button class="module-tab" data-module="2">Module 2</button>
+                    <button class="module-tab" data-module="3">Module 3</button>
+                    <button class="module-tab" data-module="4">Module 4</button>
+                    <button class="module-tab" data-module="5">Module 5</button>
+                    <button class="module-tab" data-module="6">Module 6</button>
+                    <button class="module-tab" data-module="7">Module 7</button>
+                    <button class="module-tab" data-module="8">Module 8</button>
+                    <button class="module-tab" data-module="9">Module 9</button>
+                    <button class="module-tab" data-module="10">Module 10</button>
+                </div>
+                <div class="words-list" id="words-list">
+                    <p class="empty-message">选择单元查看单词列表</p>
+                </div>
+            </div>
+
+            <button class="back-btn" id="back-to-main-from-library">← 返回首页</button>
+        </div>
+    </div>
+
+    <script src="words.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
